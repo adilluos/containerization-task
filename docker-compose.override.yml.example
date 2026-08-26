@@ -1,0 +1,26 @@
+# Auto-loaded by `docker compose up` alongside docker-compose.yml (local dev only).
+# Publishes the internal services' ports on localhost so you can inspect them
+# with a DB client, the Eureka dashboard, etc. On a public server, run with
+# `docker compose -f docker-compose.yml up -d` to skip this file and keep
+# Postgres/Mongo/ActiveMQ/Eureka/workload-service off the public internet.
+services:
+  discovery-service:
+    ports:
+      - "8761:8761"
+
+  postgres:
+    ports:
+      - "5432:5432"
+
+  mongo:
+    ports:
+      - "27017:27017"
+
+  activemq:
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+
+  workload-service:
+    ports:
+      - "8081:8081"

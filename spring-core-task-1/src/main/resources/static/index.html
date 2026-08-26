@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GYM CRM — Demo</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273449;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --danger: #f87171;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  #session {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  #session .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--danger);
+  }
+  #session.active .dot { background: var(--accent-2); }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #04202c; border-color: var(--accent); font-weight: 600; }
+  button.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+  nav {
+    display: flex;
+    gap: 4px;
+    padding: 12px 24px 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  nav button {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 8px 12px;
+    color: var(--muted);
+  }
+  nav button.active { color: var(--text); border-bottom-color: var(--accent); }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  main.single { grid-template-columns: 1fr; }
+  .tab { display: none; }
+  .tab.active { display: contents; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 15px; }
+  .card p.hint { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+  }
+  textarea { resize: vertical; min-height: 50px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; }
+  .pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    border: 1px solid var(--border);
+  }
+  .pill.on { color: var(--accent-2); border-color: var(--accent-2); }
+  .pill.off { color: var(--danger); border-color: var(--danger); }
+  .full { grid-column: 1 / -1; }
+  #log {
+    background: #06090f;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    max-height: 320px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .log-line { padding: 4px 0; border-bottom: 1px dashed #1c2636; }
+  .log-line .m-ok { color: var(--accent-2); }
+  .log-line .m-err { color: var(--danger); }
+  .log-line .path { color: var(--accent); }
+  footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏋️ GYM CRM</h1>
+    <div class="sub">Демо-клиент для API (Spring Boot + Eureka + ActiveMQ + Postgres/Mongo) · <a href="/swagger-ui/index.html" style="color:var(--accent)">Swagger UI →</a></div>
+  </div>
+  <div id="session">
+    <span class="dot"></span>
+    <span id="sessionLabel">не авторизован</span>
+    <button id="logoutBtn" style="display:none">Выйти</button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="auth" class="active">Регистрация / Вход</button>
+  <button data-tab="profile">Профиль</button>
+  <button data-tab="trainers">Тренеры</button>
+  <button data-tab="trainings">Тренировки</button>
+  <button data-tab="workload">Нагрузка</button>
+</nav>
+
+<main>
+
+  <!-- AUTH TAB -->
+  <div class="tab active" data-tab="auth">
+    <div class="card">
+      <h2>Регистрация — Trainee</h2>
+      <p class="hint">Логин и пароль сгенерируются автоматически.</p>
+      <label>Имя</label><input id="rt_first" placeholder="Ivan">
+      <label>Фамилия</label><input id="rt_last" placeholder="Petrov">
+      <label>Дата рождения</label><input id="rt_dob" type="date">
+      <label>Адрес</label><input id="rt_addr" placeholder="Almaty">
+      <div class="actions">
+        <button class="primary" onclick="registerTrainee()">Зарегистрировать</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Регистрация — Trainer</h2>
+      <p class="hint">Логин и пароль сгенерируются автоматически.</p>
+      <label>Имя</label><input id="rr_first" placeholder="Anna">
+      <label>Фамилия</label><input id="rr_last" placeholder="Ivanova">
+      <label>Специализация (код типа тренировки)</label><input id="rr_spec" placeholder="YOGA">
+      <div class="actions">
+        <button class="primary" onclick="registerTrainer()">Зарегистрировать</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Вход</h2>
+      <label>Логин</label><input id="login_user" placeholder="ivan.petrov">
+      <label>Пароль</label><input id="login_pass" type="password">
+      <div class="actions">
+        <button class="primary" onclick="login()">Войти</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Смена пароля</h2>
+      <label>Логин</label><input id="cp_user" placeholder="ivan.petrov">
+      <label>Старый пароль</label><input id="cp_old" type="password">
+      <label>Новый пароль</label><input id="cp_new" type="password">
+      <div class="actions">
+        <button onclick="changePassword()">Сменить пароль</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div class="tab" data-tab="profile">
+    <div class="card">
+      <h2>Профиль</h2>
+      <p class="hint">Требуется вход (JWT). Выберите тип и укажите username.</p>
+      <label>Тип</label>
+      <select id="prof_type">
+        <option value="trainee">Trainee</option>
+        <option value="trainer">Trainer</option>
+      </select>
+      <label>Username</label><input id="prof_user" placeholder="ivan.petrov">
+      <div class="actions">
+        <button class="primary" onclick="loadProfile()">Загрузить</button>
+        <button onclick="toggleActive(true)">Активировать</button>
+        <button onclick="toggleActive(false)">Деактивировать</button>
+        <button class="danger" onclick="deleteTrainee()">Удалить (trainee)</button>
+      </div>
+      <div id="profileView"></div>
+    </div>
+
+    <div class="card">
+      <h2>Редактировать профиль</h2>
+      <label>Тип</label>
+      <select id="edit_type">
+        <option value="trainee">Trainee</option>
+        <option value="trainer">Trainer</option>
+      </select>
+      <label>Username</label><input id="edit_user" placeholder="ivan.petrov">
+      <div id="edit_trainee_fields">
+        <label>Дата рождения</label><input id="edit_dob" type="date">
+        <label>Адрес</label><input id="edit_addr">
+      </div>
+      <div id="edit_trainer_fields" style="display:none">
+        <label>Специализация</label><input id="edit_spec">
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="updateProfile()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINERS TAB -->
+  <div class="tab" data-tab="trainers">
+    <div class="card">
+      <h2>Доступные тренеры для trainee</h2>
+      <label>Trainee username</label><input id="av_user" placeholder="ivan.petrov">
+      <div class="actions">
+        <button class="primary" onclick="loadAvailableTrainers()">Показать</button>
+      </div>
+      <div id="availableTrainersView"></div>
+    </div>
+
+    <div class="card">
+      <h2>Назначить тренеров trainee</h2>
+      <p class="hint">Список username тренеров через запятую.</p>
+      <label>Trainee username</label><input id="assign_user" placeholder="ivan.petrov">
+      <label>Trainer usernames</label><input id="assign_list" placeholder="anna.ivanova, oleg.kim">
+      <div class="actions">
+        <button class="primary" onclick="assignTrainers()">Сохранить список</button>
+      </div>
+      <div id="assignView"></div>
+    </div>
+  </div>
+
+  <!-- TRAININGS TAB -->
+  <div class="tab" data-tab="trainings">
+    <div class="card">
+      <h2>Добавить тренировку</h2>
+      <label>Trainer username</label><input id="tr_trainer">
+      <label>Trainee username</label><input id="tr_trainee">
+      <label>Тип (код)</label><input id="tr_type" placeholder="YOGA">
+      <label>Дата</label><input id="tr_date" type="date">
+      <label>Длительность (мин)</label><input id="tr_duration" type="number" value="60">
+      <label>Описание</label><textarea id="tr_desc"></textarea>
+      <div class="actions">
+        <button class="primary" onclick="addTraining()">Добавить</button>
+        <button onclick="loadTrainingTypes()">Показать типы тренировок</button>
+      </div>
+      <div id="typesView"></div>
+    </div>
+
+    <div class="card">
+      <h2>Список тренировок</h2>
+      <label>Тип</label>
+      <select id="tl_type">
+        <option value="trainee">По trainee</option>
+        <option value="trainer">По trainer</option>
+      </select>
+      <label>Username</label><input id="tl_user">
+      <div class="row">
+        <div><label>С</label><input id="tl_from" type="date"></div>
+        <div><label>По</label><input id="tl_to" type="date"></div>
+      </div>
+      <label>Фильтр по имени контрагента (необязательно)</label><input id="tl_name">
+      <div class="actions">
+        <button class="primary" onclick="loadTrainings()">Показать</button>
+      </div>
+      <div id="trainingsView"></div>
+    </div>
+  </div>
+
+  <!-- WORKLOAD TAB -->
+  <div class="tab" data-tab="workload">
+    <div class="card">
+      <h2>Вся нагрузка тренеров</h2>
+      <p class="hint">Данные идут через workload-service (ActiveMQ + Eureka).</p>
+      <div class="actions">
+        <button class="primary" onclick="loadAllWorkloads()">Показать всё</button>
+      </div>
+      <div id="workloadView"></div>
+    </div>
+
+    <div class="card">
+      <h2>Нагрузка за месяц</h2>
+      <label>Trainer username</label><input id="wl_user">
+      <div class="row">
+        <div><label>Год</label><input id="wl_year" type="number" value="2026"></div>
+        <div><label>Месяц</label><input id="wl_month" type="number" min="1" max="12" value="1"></div>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="loadMonthlyWorkload()">Показать</button>
+      </div>
+      <div id="monthlyWorkloadView"></div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>Журнал запросов</h2>
+    <p class="hint">Здесь видно каждый HTTP-запрос к API и ответ — удобно, чтобы понять, что происходит "под капотом".</p>
+    <div id="log"></div>
+  </div>
+
+</main>
+
+<footer>
+  GYM CRM demo · спринговый API на <span id="origin"></span> · это учебный/портфолио-проект, не используйте настоящие данные
+</footer>
+
+<script>
+const state = { token: localStorage.getItem('gymcrm_token') || null, username: localStorage.getItem('gymcrm_username') || null };
+document.getElementById('origin').textContent = window.location.origin;
+
+function updateSessionUI() {
+  const el = document.getElementById('session');
+  const label = document.getElementById('sessionLabel');
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (state.token) {
+    el.classList.add('active');
+    label.textContent = state.username ? `${state.username} · авторизован` : 'авторизован';
+    logoutBtn.style.display = 'inline-block';
+  } else {
+    el.classList.remove('active');
+    label.textContent = 'не авторизован';
+    logoutBtn.style.display = 'none';
+  }
+}
+updateSessionUI();
+
+document.getElementById('logoutBtn').onclick = logout;
+
+document.querySelectorAll('nav#tabs button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('nav#tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelector(`.tab[data-tab="${btn.dataset.tab}"]`).classList.add('active');
+  };
+});
+
+document.getElementById('edit_type').onchange = (e) => {
+  const isTrainee = e.target.value === 'trainee';
+  document.getElementById('edit_trainee_fields').style.display = isTrainee ? 'block' : 'none';
+  document.getElementById('edit_trainer_fields').style.display = isTrainee ? 'none' : 'block';
+};
+
+function log(method, path, status, ok, body) {
+  const div = document.createElement('div');
+  div.className = 'log-line';
+  const cls = ok ? 'm-ok' : 'm-err';
+  let bodyStr = '';
+  try { bodyStr = typeof body === 'string' ? body : JSON.stringify(body); } catch (e) { bodyStr = String(body); }
+  if (bodyStr && bodyStr.length > 400) bodyStr = bodyStr.slice(0, 400) + '…';
+  div.innerHTML = `<span class="${cls}">${method}</span> <span class="path">${path}</span> → ${status}${bodyStr ? '<br>' + escapeHtml(bodyStr) : ''}`;
+  const logEl = document.getElementById('log');
+  logEl.prepend(div);
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function api(method, path, { body, params, auth = true, raw = false } = {}) {
+  let url = path;
+  if (params) {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+    const qsStr = qs.toString();
+    if (qsStr) url += (url.includes('?') ? '&' : '?') + qsStr;
+  }
+  const headers = {};
+  if (auth && state.token) headers['Authorization'] = `Bearer ${state.token}`;
+  let fetchBody;
+  if (body !== undefined) { headers['Content-Type'] = 'application/json'; fetchBody = JSON.stringify(body); }
+
+  let res, text, data;
+  try {
+    res = await fetch(url, { method, headers, body: fetchBody });
+  } catch (e) {
+    log(method, url, 'network error', false, e.message);
+    throw e;
+  }
+  text = await res.text();
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+
+  log(method, url, res.status, res.ok, data ?? '(empty)');
+
+  if (!res.ok) {
+    const err = new Error((data && data.message) || text || `HTTP ${res.status}`);
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return raw ? res : data;
+}
+
+function setError(elId, err) {
+  const el = document.getElementById(elId);
+  if (el) el.innerHTML = `<p style="color:var(--danger); font-size:12px;">${escapeHtml(err.message || String(err))}</p>`;
+}
+
+// ---------- AUTH ----------
+async function registerTrainee() {
+  try {
+    const res = await api('POST', '/api/v1/register/trainee', {
+      auth: false,
+      body: {
+        firstName: val('rt_first'), lastName: val('rt_last'),
+        dateOfBirth: val('rt_dob') || null, address: val('rt_addr') || null
+      }
+    });
+    alert(`Создан trainee.\nUsername: ${res.username}\nPassword: ${res.password}`);
+  } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+async function registerTrainer() {
+  try {
+    const res = await api('POST', '/api/v1/register/trainer', {
+      auth: false,
+      body: { firstName: val('rr_first'), lastName: val('rr_last'), specialization: val('rr_spec') }
+    });
+    alert(`Создан trainer.\nUsername: ${res.username}\nPassword: ${res.password}`);
+  } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+async function login() {
+  try {
+    const username = val('login_user');
+    const res = await api('POST', '/api/v1/auth/login', {
+      auth: false, raw: true,
+      params: { username, password: val('login_pass') }
+    });
+    const authHeader = res.headers.get('Authorization');
+    if (!authHeader) throw new Error('Сервер не вернул токен');
+    state.token = authHeader.replace(/^Bearer\s+/i, '');
+    state.username = username;
+    localStorage.setItem('gymcrm_token', state.token);
+    localStorage.setItem('gymcrm_username', state.username);
+    updateSessionUI();
+    document.getElementById('prof_user').value = username;
+  } catch (e) { alert('Ошибка входа: ' + e.message); }
+}
+
+async function logout() {
+  try { await api('POST', '/api/v1/auth/logout', {}); } catch (e) { /* ignore */ }
+  state.token = null; state.username = null;
+  localStorage.removeItem('gymcrm_token'); localStorage.removeItem('gymcrm_username');
+  updateSessionUI();
+}
+
+async function changePassword() {
+  try {
+    await api('PUT', '/api/v1/auth/changePassword', {
+      auth: false,
+      params: { username: val('cp_user'), oldPassword: val('cp_old'), newPassword: val('cp_new') }
+    });
+    alert('Пароль изменён');
+  } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+// ---------- PROFILE ----------
+async function loadProfile() {
+  const type = val('prof_type'), username = val('prof_user');
+  const view = document.getElementById('profileView');
+  view.innerHTML = '';
+  try {
+    const path = type === 'trainee'
+      ? `/api/v1/trainee/getTraineeProfile/${encodeURIComponent(username)}`
+      : `/api/v1/trainer/getTrainerProfile/${encodeURIComponent(username)}`;
+    const data = await api('GET', path);
+    view.innerHTML = renderProfile(type, data);
+  } catch (e) { setError('profileView', e); }
+}
+
+function renderProfile(type, d) {
+  const activePill = `<span class="pill ${d.isActive ? 'on' : 'off'}">${d.isActive ? 'активен' : 'неактивен'}</span>`;
+  if (type === 'trainee') {
+    const trainers = (d.trainers || []).map(t => `<tr><td>${t.username}</td><td>${t.firstName} ${t.lastName}</td><td>${t.specialization || ''}</td></tr>`).join('');
+    return `<p><b>${d.firstName} ${d.lastName}</b> ${activePill}</p>
+      <p style="color:var(--muted);font-size:12px">ДР: ${d.dateOfBirth || '—'} · Адрес: ${d.address || '—'}</p>
+      <table><thead><tr><th>Тренер</th><th>Имя</th><th>Специализация</th></tr></thead><tbody>${trainers || '<tr><td colspan=3 style="color:var(--muted)">нет тренеров</td></tr>'}</tbody></table>`;
+  } else {
+    const trainees = (d.trainees || []).map(t => `<tr><td>${t.username}</td><td>${t.firstName} ${t.lastName}</td></tr>`).join('');
+    return `<p><b>${d.firstName} ${d.lastName}</b> ${activePill}</p>
+      <p style="color:var(--muted);font-size:12px">Специализация: ${d.specialization || '—'}</p>
+      <table><thead><tr><th>Trainee</th><th>Имя</th></tr></thead><tbody>${trainees || '<tr><td colspan=2 style="color:var(--muted)">нет trainee</td></tr>'}</tbody></table>`;
+  }
+}
+
+async function toggleActive(activate) {
+  const type = val('prof_type'), username = val('prof_user');
+  if (!username) return alert('Укажите username');
+  try {
+    const base = type === 'trainee' ? '/api/v1/trainee' : '/api/v1/trainer';
+    await api('PATCH', `${base}/${activate ? 'activate' : 'deactivate'}/${encodeURIComponent(username)}`);
+    loadProfile();
+  } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+async function deleteTrainee() {
+  const username = val('prof_user');
+  if (!username) return alert('Укажите username');
+  if (!confirm(`Удалить trainee "${username}"?`)) return;
+  try {
+    await api('DELETE', `/api/v1/trainee/deleteTrainee/${encodeURIComponent(username)}`);
+    document.getElementById('profileView').innerHTML = '<p style="color:var(--muted)">Удалён</p>';
+  } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+async function updateProfile() {
+  const type = val('edit_type'), username = val('edit_user');
+  try {
+    if (type === 'trainee') {
+      await api('PUT', '/api/v1/trainee/updateTraineeProfile', {
+        body: { username, dateOfBirth: val('edit_dob') || null, address: val('edit_addr') || null }
+      });
+    } else {
+      await api('PUT', '/api/v1/trainer/updateTrainerProfile', {
+        body: { username, specialization: val('edit_spec') }
+      });
+    }
+    alert('Сохранено');
+  } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+// ---------- TRAINERS ----------
+async function loadAvailableTrainers() {
+  const username = val('av_user');
+  const view = document.getElementById('availableTrainersView');
+  try {
+    const list = await api('GET', `/api/v1/trainee/available-trainers/${encodeURIComponent(username)}`);
+    view.innerHTML = `<table><thead><tr><th>Username</th><th>Имя</th><th>Специализация</th></tr></thead><tbody>${
+      list.map(t => `<tr><td>${t.username}</td><td>${t.firstName} ${t.lastName}</td><td>${t.specialization || ''}</td></tr>`).join('') || '<tr><td colspan=3 style="color:var(--muted)">пусто</td></tr>'
+    }</tbody></table>`;
+  } catch (e) { setError('availableTrainersView', e); }
+}
+
+async function assignTrainers() {
+  const username = val('assign_user');
+  const trainerUsernames = val('assign_list').split(',').map(s => s.trim()).filter(Boolean);
+  try {
+    const res = await api('PUT', `/api/v1/trainee/update-trainers-list-for-trainees/${encodeURIComponent(username)}`, {
+      body: { trainerUsernames }
+    });
+    document.getElementById('assignView').innerHTML = `<table><thead><tr><th>Тренер</th><th>Имя</th></tr></thead><tbody>${
+      (res.trainers || []).map(t => `<tr><td>${t.username}</td><td>${t.firstName} ${t.lastName}</td></tr>`).join('')
+    }</tbody></table>`;
+  } catch (e) { setError('assignView', e); }
+}
+
+// ---------- TRAININGS ----------
+async function addTraining() {
+  try {
+    await api('POST', '/api/v1/training/add-training', {
+      body: {
+        trainerUsername: val('tr_trainer'), traineeUsername: val('tr_trainee'),
+        typeCode: val('tr_type'), date: val('tr_date'),
+        duration: Number(val('tr_duration')), description: val('tr_desc') || null
+      }
+    });
+    alert('Тренировка добавлена');
+  } catch (e) { alert('Ошибка: ' + e.message); }
+}
+
+async function loadTrainingTypes() {
+  try {
+    const types = await api('GET', '/api/v1/training/get-training-types');
+    document.getElementById('typesView').innerHTML = `<p style="font-size:12px">${types.map(t => `<span class="pill">${t}</span>`).join(' ')}</p>`;
+  } catch (e) { setError('typesView', e); }
+}
+
+async function loadTrainings() {
+  const type = val('tl_type'), username = val('tl_user');
+  const view = document.getElementById('trainingsView');
+  try {
+    const params = { periodFrom: val('tl_from'), periodTo: val('tl_to') };
+    let path;
+    if (type === 'trainee') {
+      path = `/api/v1/training/get-trainees-trainings/${encodeURIComponent(username)}`;
+      params.trainerName = val('tl_name');
+    } else {
+      path = `/api/v1/training/get-trainers-trainings/${encodeURIComponent(username)}`;
+      params.traineeName = val('tl_name');
+    }
+    const rows = await api('GET', path, { params });
+    view.innerHTML = `<table><thead><tr><th>Название</th><th>Дата</th><th>Тип</th><th>Мин</th><th>Контрагент</th></tr></thead><tbody>${
+      rows.map(r => `<tr><td>${r.trainingName}</td><td>${r.trainingDate || ''}</td><td>${r.trainingType || ''}</td><td>${r.duration ?? ''}</td><td>${r.counterpartName || ''}</td></tr>`).join('') || '<tr><td colspan=5 style="color:var(--muted)">пусто</td></tr>'
+    }</tbody></table>`;
+  } catch (e) { setError('trainingsView', e); }
+}
+
+// ---------- WORKLOAD ----------
+async function loadAllWorkloads() {
+  const view = document.getElementById('workloadView');
+  try {
+    const data = await api('GET', '/api/v1/training/get-trainer-workload');
+    const rows = Object.entries(data || {});
+    view.innerHTML = `<table><thead><tr><th>Trainer</th><th>Данные</th></tr></thead><tbody>${
+      rows.map(([k, v]) => `<tr><td>${k}</td><td><pre style="margin:0;white-space:pre-wrap">${escapeHtml(JSON.stringify(v))}</pre></td></tr>`).join('') || '<tr><td colspan=2 style="color:var(--muted)">пусто</td></tr>'
+    }</tbody></table>`;
+  } catch (e) { setError('workloadView', e); }
+}
+
+async function loadMonthlyWorkload() {
+  const username = val('wl_user'), year = val('wl_year'), month = val('wl_month');
+  const view = document.getElementById('monthlyWorkloadView');
+  try {
+    const minutes = await api('GET', `/api/v1/training/${encodeURIComponent(username)}/${year}/${month}`);
+    view.innerHTML = `<p>Нагрузка: <b>${minutes}</b> мин</p>`;
+  } catch (e) { setError('monthlyWorkloadView', e); }
+}
+
+function val(id) { return document.getElementById(id).value; }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: workload-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/workloaddb
+      database: workloaddb
+#  cloud:
+#    discovery:
+#      enabled: false
+#    netflix:
+#      eureka:
+#        client:
+#          register-with-eureka: false
+#          fetch-registry: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+
+service-auth:
+  shared-secret: "T2V2V1d3ZHNzRjZHa2hsM3Q1Ym13SldoWVRnNGRtQWJUV1lXbG5uUnJzSjhRMzFhQzJkNHd5YUtsc1FqVFRoNlNyYw=="
+  issuer: "firsttask"
+  audience: "workload-service"
+
+app:
+  activemq:
+    broker-url: tcp://localhost:61616

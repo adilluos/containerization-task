@@ -1,8 +1,8 @@
 services:
   discovery-service:
     build: ./discovery-service
-    ports:
-      - "8761:8761"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx192m"
 
   postgres:
     image: postgres:16
@@ -10,28 +10,22 @@ services:
       POSTGRES_DB: firsttask
       POSTGRES_USER: Adil
       POSTGRES_PASSWORD: adil
-    ports:
-      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
   mongo:
     image: mongo:7
-    ports:
-      - "27017:27017"
     volumes:
       - mongodata:/data/db
 
   activemq:
     image: apache/activemq-classic:latest
-    ports:
-      - "61616:61616"
-      - "8161:8161"
 
   firsttask:
     build: ./spring-core-task-1
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      JAVA_TOOL_OPTIONS: "-Xmx320m"
     ports:
       - "8080:8080"
     depends_on:
@@ -43,8 +37,7 @@ services:
     build: ./workload-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
-    ports:
-      - "8081:8081"
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
     depends_on:
       - discovery-service
       - mongo
