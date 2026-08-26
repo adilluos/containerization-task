@@ -14,7 +14,7 @@ app:
     broker-url: tcp://activemq:61616
 
 service-auth:
-  shared-secret: "T2V2V1d3ZHNzRjZHa2hsM3Q1Ym13SldoWVRnNGRtQWJUV1lXbG5uUnJzSjhRMzFhQzJkNHd5YUtsc1FqVFRoNlNyYw=="
+  shared-secret: "${SERVICE_AUTH_SECRET:T2V2V1d3ZHNzRjZHa2hsM3Q1Ym13SldoWVRnNGRtQWJUV1lXbG5uUnJzSjhRMzFhQzJkNHd5YUtsc1FqVFRoNlNyYw==}"
   issuer: "firsttask"
   audience: "workload-service"
 

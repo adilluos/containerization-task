@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://postgres:5432/firsttask
     username: Adil
-    password: adil
+    password: ${DB_PASSWORD:adil}
   jpa:
     hibernate:
       ddl-auto: update
@@ -14,14 +14,14 @@ eureka:
 
 security:
   jwt:
-    secret: "l9KkXr8y0vZ2D0m0jzQ3rC2o6Jb1O8SxYwG6QyqvJmA="
+    secret: "${JWT_SECRET:l9KkXr8y0vZ2D0m0jzQ3rC2o6Jb1O8SxYwG6QyqvJmA=}"
     expiration-minutes: 15
   bruteForce:
     maxAttempts: 3
     lockMinutes: 5
 
 service-auth:
-  shared-secret: "T2V2V1d3ZHNzRjZHa2hsM3Q1Ym13SldoWVRnNGRtQWJUV1lXbG5uUnJzSjhRMzFhQzJkNHd5YUtsc1FqVFRoNlNyYw=="
+  shared-secret: "${SERVICE_AUTH_SECRET:T2V2V1d3ZHNzRjZHa2hsM3Q1Ym13SldoWVRnNGRtQWJUV1lXbG5uUnJzSjhRMzFhQzJkNHd5YUtsc1FqVFRoNlNyYw==}"
   issuer: "firsttask"
   audience: "workload-service"
   ttl-minutes: 15
